@@ -9,7 +9,7 @@ import (
 )
 
 func TestLog(t *testing.T) {
-	logger := NewLogBuild(true, true, "/Users/dongyuan/image/log/fm.log").
+	logger := NewLogBuild(true, true, "/violet-eva-01/image/log/fm.log").
 		SetConsoleSeparator(" | ").SetCompress(true).SetMaxSize(1<<10).SetMaxBackups(180).
 		EnableRotation(1*time.Minute, "17:50:00").SetLevel(zapcore.DebugLevel)
 	defer logger.Close()

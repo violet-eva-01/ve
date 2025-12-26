@@ -2,14 +2,12 @@
 package utils
 
 func ListSplit[T any](input []T, length int) [][]T {
-
-	times := len(input) / length    // 10001 / 2001 = 4
-	residual := len(input) % length // 10001 % 2001 = 1997
+	times := len(input) / length
+	residual := len(input) % length
 	if residual > 0 {
 		times += 1
 	}
 	output := make([][]T, times)
-
 	if times <= 1 {
 		output[0] = input
 	} else {
@@ -18,7 +16,7 @@ func ListSplit[T any](input []T, length int) [][]T {
 		for index := 0; index < times; index++ {
 			output[index] = input[starLen:endLen]
 			starLen += length
-			if residual != 0 && index == times-1 {
+			if residual != 0 && index == times-2 {
 				endLen += residual
 			} else {
 				endLen += length
