@@ -1,6 +1,10 @@
 // Package utils @author: Violet-Eva @date  : 2025/9/3 @notes :
 package utils
 
+func Equal[t comparable](a t, b t) bool {
+	return a == b
+}
+
 func Contains[t comparable](a []t, b t) bool {
 	for _, value := range a {
 		if b == value {

@@ -27,6 +27,7 @@ type LogBuild struct {
 	timer            *time.Timer
 	done             chan struct{}
 	wg               sync.WaitGroup
+	skip             int
 }
 
 func NewLogBuild(hasFile, hasConsole bool, fileName string) *LogBuild {
@@ -100,6 +101,11 @@ func (l *LogBuild) SetLevel(level zapcore.Level) *LogBuild {
 	return l
 }
 
+func (l *LogBuild) SetSkip(i int) *LogBuild {
+	l.skip = i
+	return l
+}
+
 func (l *LogBuild) Close() {
 	if l.hasRotation {
 		close(l.done)
@@ -153,7 +159,7 @@ func (l *LogBuild) Build() *zap.Logger {
 		tee = fileCore
 	}
 
-	return zap.New(tee, zap.AddCaller(), zap.Development())
+	return zap.New(tee, zap.AddCaller(), zap.AddCallerSkip(l.skip), zap.Development())
 }
 
 // startDailyRotation 启动一个 goroutine，指定间隔后的指定时间点触发日志轮转
