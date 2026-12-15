@@ -28,6 +28,7 @@ type LogBuild struct {
 	done             chan struct{}
 	wg               sync.WaitGroup
 	skip             int
+	addLoggerCore    []zapcore.Core
 }
 
 func NewLogBuild(hasFile, hasConsole bool, fileName string) *LogBuild {
@@ -106,6 +107,11 @@ func (l *LogBuild) SetSkip(i int) *LogBuild {
 	return l
 }
 
+func (l *LogBuild) AddLoggerCore(core ...zapcore.Core) *LogBuild {
+	l.addLoggerCore = append(l.addLoggerCore, core...)
+	return l
+}
+
 func (l *LogBuild) Close() {
 	if l.hasRotation {
 		close(l.done)
@@ -157,6 +163,13 @@ func (l *LogBuild) Build() *zap.Logger {
 		tee = zapcore.NewTee(fileCore, consoleCore)
 	} else {
 		tee = fileCore
+	}
+
+	if l.addLoggerCore != nil {
+		var core []zapcore.Core
+		core = append(core, tee)
+		core = append(core, l.addLoggerCore...)
+		tee = zapcore.NewTee(core...)
 	}
 
 	return zap.New(tee, zap.AddCaller(), zap.AddCallerSkip(l.skip), zap.Development())
